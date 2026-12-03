@@ -110,3 +110,23 @@ export const diaLargo = (iso: string) => fmtDia.format(fechaDesdeIso(iso))
 
 const fmtEur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
 export const euros = (centimos: number) => fmtEur.format(centimos / 100)
+
+/** "09:30" → 570 */
+export const aMinutos = (h: string) => {
+  const [a, b] = h.split(':').map(Number)
+  return a * 60 + b
+}
+/** 570 → "09:30" */
+export const aHora = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+
+/** Próximos días a partir de hoy, marcando los cerrados. */
+export function proximosDias(hoy: Date, cuantos: number, cerrados: number[]) {
+  return Array.from({ length: cuantos }, (_, i) => {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i)
+    return { fecha: isoFecha(d), cerrado: cerrados.includes(d.getDay()) }
+  })
+}
+
+/** Minutos transcurridos hoy, o -1 si la fecha no es hoy (para descartar horas pasadas). */
+export const minutosAhoraSiHoy = (fecha: string, ahora: Date) =>
+  fecha === isoFecha(ahora) ? ahora.getHours() * 60 + ahora.getMinutes() : -1
